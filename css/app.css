@@ -634,12 +634,30 @@ h1, h2, h3, h4, .brand-title, .score-big {
   border-color: var(--mint);
   background: var(--mint-light);
   color: #065f46;
+  animation: bounce-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .option-btn.wrong-choice {
   border-color: var(--coral);
   background: var(--coral-light);
   color: #991b1b;
+  animation: shake-x 0.35s ease;
+}
+
+.option-btn.wrong-choice.disabled-choice {
+  opacity: 0.7;
+}
+
+@keyframes shake-x {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+@keyframes bounce-in {
+  0% { transform: scale(0.97); }
+  60% { transform: scale(1.02); }
+  100% { transform: scale(1); }
 }
 
 .badge {

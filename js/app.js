@@ -19,6 +19,7 @@
     quizId: null,
     index: 0,
     answers: [],
+    wrongAnswers: [],
     questionAttempts: [],
     firstAttemptAnswers: [],
     isRetried: [],
@@ -563,7 +564,7 @@
         <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:16px; padding:12px 18px; display:flex; align-items:center; gap:10px;">
           <span style="font-size:1.4rem;">⚡</span>
           <div style="font-size:0.92rem; color:#1e3a8a;">
-            <strong>Instant Feedback & Retry:</strong> You will see results immediately for every question. If you make a mistake, you can retry right away and learn!
+            <strong>Practice & Retry:</strong> Try each question. If an answer isn't right, the correct answer stays hidden so you can retry and master it!
           </div>
         </div>
       </div>
@@ -581,6 +582,7 @@
 
     const q = quiz.questions[state.index];
     const chosen = state.answers[state.index];
+    const wrongList = (state.wrongAnswers && state.wrongAnswers[state.index]) || [];
     const attempts = state.questionAttempts[state.index] || 0;
     const isRetried = Boolean(state.isRetried[state.index]);
     const percent = Math.round(((state.index + 1) / quiz.questions.length) * 100);
@@ -588,22 +590,28 @@
 
     const hasAnswered = chosen !== null;
     const isCorrect = hasAnswered && chosen === q.answer;
+    const hasWrongAttempt = wrongList.length > 0 || (hasAnswered && !isCorrect);
 
     const options = q.options
       .map((opt, i) => {
         let optClass = "option-btn";
         let icon = "";
+        const isWrongChoice = wrongList.includes(i) || (hasAnswered && !isCorrect && chosen === i);
 
-        if (hasAnswered) {
+        if (isCorrect) {
           if (i === q.answer) {
             optClass += " correct-choice";
             icon = "<span style='font-size:1.2rem; font-weight:800;'>✓</span>";
-          } else if (i === chosen) {
-            optClass += " wrong-choice";
+          } else if (wrongList.includes(i)) {
+            optClass += " wrong-choice disabled-choice";
             icon = "<span style='font-size:1.2rem; font-weight:800;'>✗</span>";
           }
         } else {
-          if (chosen === i) {
+          // NOT solved correctly yet: Never show the correct answer!
+          if (isWrongChoice) {
+            optClass += " wrong-choice";
+            icon = "<span style='font-size:1.2rem; font-weight:800;'>✗</span>";
+          } else if (chosen === i) {
             optClass += " selected";
           }
         }
@@ -617,37 +625,35 @@
       .join("");
 
     let feedbackBox = "";
-    if (hasAnswered) {
-      if (isCorrect) {
-        feedbackBox = `
-          <div class="practice-feedback">
-            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-              <div style="font-weight:800; font-size:1.15rem; color:#065f46;">
-                🎉 Great job, Kanvi! Correct answer!
-              </div>
-              ${isRetried ? `<span class="badge badge-warning">🔄 Solved on Retry (Attempt ${attempts})</span>` : `<span class="badge badge-success">✓ Solved First Try</span>`}
+    if (isCorrect) {
+      feedbackBox = `
+        <div class="practice-feedback">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+            <div style="font-weight:800; font-size:1.15rem; color:#065f46;">
+              🎉 Great job, Kanvi! Correct answer!
             </div>
-            <div style="font-size:0.95rem; color:#334155; line-height:1.5;">${escapeHtml(q.explain || "")}</div>
-          </div>`;
-      } else {
-        feedbackBox = `
-          <div class="practice-feedback wrong">
-            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-              <div style="font-weight:800; font-size:1.15rem; color:#991b1b;">
-                ❌ Not quite right! Read the hint below.
-              </div>
-              <span class="badge badge-danger">Attempt ${attempts}</span>
+            ${isRetried ? `<span class="badge badge-warning">🔄 Solved on Retry (Attempt ${attempts})</span>` : `<span class="badge badge-success">✓ Solved First Try</span>`}
+          </div>
+          <div style="font-size:0.95rem; color:#334155; line-height:1.5;">${escapeHtml(q.explain || "")}</div>
+        </div>`;
+    } else if (hasWrongAttempt) {
+      feedbackBox = `
+        <div class="practice-feedback wrong">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+            <div style="font-weight:800; font-size:1.15rem; color:#991b1b;">
+              ❌ Not quite right! Try another option.
             </div>
-            <div style="font-size:0.95rem; color:#334155; line-height:1.5; margin-bottom:12px;">
-              💡 <strong>Hint & Explanation:</strong> ${escapeHtml(q.explain || "")}
-            </div>
-            <div style="display:flex; gap:10px; flex-wrap:wrap;">
-              <button class="btn btn-retry-q" data-action="retry-question">
-                🔄 Retry Question Now
-              </button>
-            </div>
-          </div>`;
-      }
+            <span class="badge badge-danger">Attempt ${attempts || wrongList.length || 1}</span>
+          </div>
+          <div style="font-size:0.95rem; color:#334155; line-height:1.5; margin-bottom:12px;">
+            💪 Don't give up! Read the question carefully and pick another answer to retry.
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-retry-q" data-action="retry-question">
+              🔄 Try Again
+            </button>
+          </div>
+        </div>`;
     }
 
     appEl.innerHTML = `
@@ -656,7 +662,7 @@
           <div class="avatar">📝</div>
           <div>
             <h1 style="font-size:1.3rem;">${escapeHtml(quiz.title)}</h1>
-            <p>Instant Result & Retry Active</p>
+            <p>Instant Practice & Retry Active</p>
           </div>
         </div>
         <div class="top-actions">
@@ -701,7 +707,9 @@
           </button>
           <div style="display:flex; gap:10px;">
             ${
-              hasAnswered && isCorrect
+              hasAnswered && !isCorrect
+                ? `<button class="btn btn-retry-q" data-action="retry-question" title="Try answering again">🔄 Retry</button>`
+                : hasAnswered && isCorrect
                 ? `<button class="btn btn-ghost" data-action="retry-question" title="Try answering again">🔄 Try Again</button>`
                 : ""
             }
@@ -1177,6 +1185,7 @@
     state.chapterId = quiz.chapterId || state.chapterId;
     state.index = 0;
     state.answers = Array(quiz.questions.length).fill(null);
+    state.wrongAnswers = Array.from({ length: quiz.questions.length }, () => []);
     state.questionAttempts = Array(quiz.questions.length).fill(0);
     state.firstAttemptAnswers = Array(quiz.questions.length).fill(null);
     state.isRetried = Array(quiz.questions.length).fill(false);
@@ -1227,30 +1236,41 @@
       const quiz = quizById(state.quizId);
       const q = quiz.questions[state.index];
 
-      if (state.answers[state.index] === null) {
-        state.answers[state.index] = idx;
-        if (state.questionAttempts[state.index] === 0) {
-          state.questionAttempts[state.index] = 1;
-          state.firstAttemptAnswers[state.index] = idx;
-        } else {
-          state.isRetried[state.index] = true;
-        }
-      } else {
-        // Changing answer on the fly counts as retry
-        state.answers[state.index] = idx;
-        state.isRetried[state.index] = true;
-        state.questionAttempts[state.index] = (state.questionAttempts[state.index] || 1) + 1;
+      // If already solved correctly, don't re-trigger
+      if (state.answers[state.index] !== null && state.answers[state.index] === q.answer) {
+        return;
       }
+
+      if (!state.wrongAnswers[state.index]) {
+        state.wrongAnswers[state.index] = [];
+      }
+
+      // If this option is already tested and found wrong, ignore click
+      if (state.wrongAnswers[state.index].includes(idx)) {
+        return;
+      }
+
+      state.questionAttempts[state.index] = (state.questionAttempts[state.index] || 0) + 1;
+      if (state.firstAttemptAnswers[state.index] === null) {
+        state.firstAttemptAnswers[state.index] = idx;
+      }
+      if (state.questionAttempts[state.index] > 1) {
+        state.isRetried[state.index] = true;
+      }
+
+      state.answers[state.index] = idx;
 
       if (idx === q.answer) {
         playSound("correct");
       } else {
+        if (!state.wrongAnswers[state.index].includes(idx)) {
+          state.wrongAnswers[state.index].push(idx);
+        }
         playSound("wrong");
       }
       render();
     } else if (action === "retry-question") {
       state.isRetried[state.index] = true;
-      state.questionAttempts[state.index] = (state.questionAttempts[state.index] || 1) + 1;
       state.answers[state.index] = null;
       playSound("click");
       render();
