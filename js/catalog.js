@@ -10,6 +10,16 @@ window.KANVI_APP = {
       description: "Numbers, money conversions, fractions, and time",
       chapters: [
         {
+          id: "comprehensive-que-paper",
+          title: "Comprehensive Question Paper",
+          topic: "Bishop's School Term 1 Revision: Numbers, Operations, Decimals & Money",
+          quizzes: [
+            { quizId: "maths-comprehensive-1", label: "Paper 1 (School Worksheet · 28 Questions)" },
+            { quizId: "maths-comprehensive-2", label: "Paper 2 (Practice Set A · 28 Questions)" },
+            { quizId: "maths-comprehensive-3", label: "Paper 3 (Practice Set B · 28 Questions)" },
+          ],
+        },
+        {
           id: "money-conversions-2",
           title: "Money — Conversions 2",
           topic: "Rupees and paise conversions",

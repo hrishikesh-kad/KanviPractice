@@ -230,9 +230,16 @@
       "colour box": "🎨",
       "Colour box": "🎨",
       juice: "🧃",
-      Pencils: "✏️",
-      "Story book": "📖",
-      "Water bottle": "🍼",
+      "cookie jar": "🍪🏺",
+      cookie: "🍪",
+      "geometry box": "📐",
+      "toy car": "🚗",
+      "lunch box": "🍱",
+      book: "📚",
+      truck: "🚛",
+      phone: "📱",
+      stadium: "🏟️",
+      school: "🏫",
     };
     return map[item] || "🎁";
   }
